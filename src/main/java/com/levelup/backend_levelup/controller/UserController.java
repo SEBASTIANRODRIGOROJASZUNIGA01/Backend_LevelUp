@@ -14,7 +14,10 @@ import com.levelup.backend_levelup.model.Role;
 import com.levelup.backend_levelup.model.User;
 import com.levelup.backend_levelup.repository.UserRepository;
 import org.springframework.web.bind.annotation.RequestHeader;
+import lombok.extern.slf4j.Slf4j;
 
+
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/users")
 public class UserController {
@@ -50,13 +53,16 @@ public class UserController {
 
             if (!userRepository.existsByFirebaseUid(uid)) {
 
+                // 👉 AQUÍ AGREGAS LA LÓGICA DE ROLES
+                Role role = email.equals("admin@levelup.cl") ? Role.ADMIN : Role.USER;
+
                 User newUser = User.builder()
                         .firebaseUid(uid)
                         .email(email)
                         .firstName(name != null ? name : "Usuario")
                         .lastName("Firebase")
-                        .role(Role.USER)
-                        .build();
+                        .role(role)   // 👈 AQUÍ SE INGRESA EL ROL
+                        .build();   
 
                 userRepository.save(newUser);
                 return ResponseEntity.ok("Usuario sincronizado exitosamente.");
@@ -64,9 +70,13 @@ public class UserController {
             return ResponseEntity.ok("El usuario ya estaba sincronizado.");
 
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error al sincronizar usuario", e);
             return ResponseEntity.status(500).body("Error: " + e.getMessage());
         }
+
+
     }
+
+
 
 }

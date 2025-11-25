@@ -13,15 +13,19 @@ import java.io.InputStream;
 
 @Configuration
 public class FirebaseConfig {
+
     @Value("${firebase.config.path}")
     private String firebaseConfigPath;
+
     @PostConstruct
     public void initialize() {
         try {
             InputStream serviceAccount;
 
             if (firebaseConfigPath.startsWith("classpath:")) {
-                serviceAccount = new ClassPathResource(firebaseConfigPath.replace("classpath:", "")).getInputStream();
+                serviceAccount = new ClassPathResource(
+                        firebaseConfigPath.replace("classpath:", "")
+                ).getInputStream();
             } else {
                 serviceAccount = new FileInputStream(firebaseConfigPath);
             }
@@ -32,11 +36,12 @@ public class FirebaseConfig {
 
             if (FirebaseApp.getApps().isEmpty()) {
                 FirebaseApp.initializeApp(options);
+                System.out.println("🔥 Firebase inicializado correctamente.");
             }
 
         } catch (Exception e) {
+            System.err.println("❌ ERROR al inicializar Firebase:");
             e.printStackTrace();
-
         }
     }
 }

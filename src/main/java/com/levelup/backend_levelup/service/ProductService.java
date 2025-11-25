@@ -61,4 +61,56 @@ public class ProductService {
                 .stock(product.getStock())
                 .build();
     }
+
+    // 🔥 MÉTODO NUEVO - Buscar por code
+    @Transactional(readOnly = true)
+    public ProductResponseDto getProductByCode(String code) {
+        Product product = productRepository.findByCode(code)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Producto no encontrado con código: " + code
+                ));
+        return mapToResponseDto(product);
+    }
+
+    // 🔥 MÉTODO NUEVO - Buscar por ID
+    @Transactional(readOnly = true)
+    public ProductResponseDto getProductById(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Producto no encontrado con id: " + id
+                ));
+        return mapToResponseDto(product);
+    }
+    @Transactional
+    public ProductResponseDto updateProduct(Long id, ProductRequestDto requestDto) {
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Producto no encontrado con id: " + id
+                ));
+
+        product.setCode(requestDto.getCode());
+        product.setName(requestDto.getName());
+        product.setDescription(requestDto.getDescription());
+        product.setPrice(requestDto.getPrice());
+        product.setImagePath(requestDto.getImagePath());
+        product.setStock(requestDto.getStock());
+
+        Product saved = productRepository.save(product);
+        return mapToResponseDto(saved);
+    }
+    @Transactional
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Producto no encontrado ID: " + id
+                ));
+
+        productRepository.delete(product);
+    }
+
 }

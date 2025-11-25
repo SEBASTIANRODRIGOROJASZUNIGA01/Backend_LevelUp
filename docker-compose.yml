@@ -1,25 +1,21 @@
 services:
   backend:
-    image: ragallardom/backend-levelup:latest   # ajusta si tu repo en Docker Hub es otro
-    restart: unless-stopped
+    build: .
+    container_name: backend
     ports:
-      - "8080:8080"            # cambia a "80:8080" si quieres servir en el puerto 80
+      - "8080:8080"
     environment:
-      BD_URL: "${BD_URL}"
-      BD_USER: "${BD_USER}"
-      BD_PASSWORD: "${BD_PASSWORD}"
-      # Si usas wallet, Spring leerá TNS_ADMIN
-      TNS_ADMIN: "/opt/wallet"
-      WALLET_PATH: "/opt/wallet"
-      FIREBASE_CONFIG_PATH : "/opt/wallet/firebase-service-account.json"
-      # SERVER_PORT: "8080"      # descomenta si quieres forzar otro puerto interno
-    volumes:
-      - /opt/wallet:/oracle/wallet:ro
+      FIREBASE_CONFIG_PATH: "/oracle/wallet/firebase-service-account.json"
 
-  watchtower:
-    image: containrrr/watchtower
-    restart: unless-stopped
-    # Vigila y actualiza automáticamente 'backend' cuando haya nueva imagen en Docker Hub
-    command: --cleanup --include-restarting --interval 300 backend
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      # Monta tu carpeta local del wallet dentro del contenedor
+      - ./oracle/wallet:/oracle/wallet:ro
+
+    restart: unless-stopped
+
+  #watchtower:
+    #image: containrrr/watchtower
+   # restart: unless-stopped
+    #command: --cleanup --include-restarting --interval 300 backend
+    #volumes:
+     # - /var/run/docker.sock:/var/run/docker.sock
